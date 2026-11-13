@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>逐项剪辑审核</title>
+<style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#24332c;background:#f5f5ef;font-size:16px;line-height:1.6}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer;background:white;color:inherit;border:1px solid #bec9c0;border-radius:8px;padding:8px 12px}button:hover{border-color:#34664d}button[aria-pressed=true],button.active{background:#244d3b;color:white}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #deae49;outline-offset:2px}header{padding:24px 32px 18px;border-bottom:1px solid #d4ddd4;background:#fff}h1{font-size:28px;margin:4px 0}h2{font-size:25px;line-height:1.35;margin:10px 0 20px}h3{font-size:17px;margin:0 0 10px}p{margin:8px 0}.muted,small{color:#52685a}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top{display:flex;justify-content:space-between;gap:24px}.badge{font-size:13px;color:#835317;background:#fff1d2;border-radius:5px;padding:3px 8px}.shell{display:grid;grid-template-columns:300px 1fr;max-width:1500px;margin:auto}aside{padding:24px 16px;border-right:1px solid #d4ddd4}main{padding:28px 36px 190px;min-width:0}aside input,aside select{width:100%;padding:8px;margin-bottom:10px;border:1px solid #bccabd;border-radius:6px;background:#fff}.item{display:block;width:100%;text-align:left;margin:10px 0;padding:14px}.item small{display:block}.item.active small{color:#e2eee4}.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{padding:20px;border:1px solid #d3ddd3;border-radius:10px;background:white;overflow-wrap:anywhere}.after{background:#edf4ed}.quote{white-space:pre-wrap;font-size:17px}.order{padding:10px;background:#f3f3eb;margin:12px 0;font-size:14px}.location{color:#52685a;font-size:14px}.section{margin:22px 0}.decision{border-top:1px solid #c6d3c6;padding-top:20px}textarea{display:block;width:100%;min-height:82px;padding:12px;border-radius:8px;border:1px solid #bccabd;margin:12px 0;background:white}footer{position:fixed;bottom:0;width:100%;background:#fff;border-top:1px solid #cbd5cb;padding:12px 32px;box-shadow:0 -6px 24px #193c1d08}audio{height:36px;width:100%;max-width:650px}.error{color:#b52d28}#media label{display:block;padding:6px}#media input{max-width:100%}#save-status{font-size:13px}details{margin-top:10px}summary{cursor:pointer}#empty{padding:20px}#player-title{font-weight:600}#notice{max-width:1100px;margin:8px 0}a{color:#305f44}@media(max-width:760px){header{padding:18px}.top{display:block}.shell{display:block}aside{border-right:0;border-bottom:1px solid #d4ddd4}.compare{grid-template-columns:1fr}main{padding:20px 18px 210px}.item{display:inline-block;max-width:280px;vertical-align:top}#list{max-height:220px;overflow:auto}footer{padding:10px 18px}.top>.bar{margin-top:12px}}
+</style></head><body>
+<header><div class="top"><div><div class="muted" id="version"></div><h1>逐项剪辑审核</h1><p id="subtitle"></p></div><div><div class="bar"><button id="export">导出审核意见</button><button id="import">导入审核意见</button><input id="import-file" type="file" accept="application/json" hidden></div><p id="save-status" role="status" aria-live="polite"></p></div></div><p id="notice"></p><details><summary>绑定本机音频 · 文件仅在当前浏览器读取</summary><div id="media"></div></details></header>
+<div class="shell"><aside><label for="search">查找改动</label><input id="search" type="search" placeholder="编号、内容或理由"><label for="filter">显示范围</label><select id="filter"><option value="all">全部改动</option><option value="pending">待判断</option><option value="move">顺序调整</option><option value="cut">内容删减</option><option value="pause">停顿缩短</option><option value="filler">口癖／口误</option><option value="intro">金句编排</option></select><p id="counts" class="muted" aria-live="polite"></p><div id="list"></div></aside><main id="detail"></main></div>
+<footer><div class="bar"><span id="player-title">选择原声或剪后片段进行对照</span><button id="replay" disabled>从头重听</button><button id="stop" disabled>暂停</button></div><audio id="audio" controls preload="metadata"></audio><span id="player-range" class="muted"></span><div id="error" role="alert" class="error"></div></footer>
+<script id="review-data" type="application/json">__REVIEW_DATA__</script>
+<script>
+'use strict';
+const {manifest:d,fingerprint}=JSON.parse(document.querySelector('#review-data').textContent);
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={cut:'内容删减',pause:'停顿缩短',filler:'口癖／口误',move:'顺序调整',intro:'金句编排'};
+const decisions={keep:'保留这次修改',restore:'恢复原样',partial:'部分调整',discuss:'待讨论'};
+const time=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(n=>String(n).padStart(2,'0')).join(':');
+const key='podcast-review:'+fingerprint;
+let state={}, selected=d.items[0].id, clips=[], current=null, sequence=0, dirty=false;
+const urls=new Map(), audio=$('#audio');
+function checkedRecords(obj){
+ if(!obj||Array.isArray(obj)||typeof obj!=='object')throw Error('意见格式不正确');
+ const clean={};
+ for(const [id,r] of Object.entries(obj)){
+  if(!d.items.some(x=>x.id===id)||!r||typeof r!=='object'||!['',...Object.keys(decisions)].includes(r.decision)||typeof r.note!=='string'||r.note.length>6000)throw Error('包含不属于本版的改动或无效意见');
+  clean[id]={decision:r.decision,note:r.note};
+ }
+ return clean;
+}
+function save(){dirty=true;try{localStorage.setItem(key,JSON.stringify(state));$('#save-status').textContent='意见已暂存此浏览器 · 完成后请导出';}catch{$('#save-status').textContent='浏览器无法暂存 · 请及时导出意见';}}
+try{state=checkedRecords(JSON.parse(localStorage.getItem(key)||'{}'));$('#save-status').textContent='已读取本版意见 · 完成后请导出';}catch{$('#save-status').textContent='未读取缓存 · 可导入此前导出的意见';}
+$('#version').textContent=d.episode+' / '+d.version;
+$('#subtitle').textContent='对照 '+d.source_version+'，逐项决定保留修改、恢复原样或部分调整。';
+$('#notice').innerHTML=(d.demo?'<span class="badge">功能演示 · 合成示例，不对应实际节目</span> ':'')+'标记只记录意见，不会立即改动音频；未判断的项目仍保持待审核。';
+function count(){return d.items.filter(x=>state[x.id]?.decision).length;}
+function renderList(){
+ const q=$('#search').value.toLowerCase(), f=$('#filter').value;
+ const items=d.items.filter(x=>(f==='all'||(f==='pending'?!state[x.id]?.decision:x.type===f))&&[x.id,x.title,x.reason,x.before.text,x.after.text].join(' ').toLowerCase().includes(q));
+ $('#counts').textContent=`共 ${d.items.length} 项 · 已判断 ${count()} 项 · 当前显示 ${items.length} 项`;
+ $('#list').innerHTML=items.map(x=>`<button class="item ${x.id===selected?'active':''}" data-id="${esc(x.id)}" ${x.id===selected?'aria-current="true"':''}><small>${esc(x.id)} · ${labels[x.type]}</small>${esc(x.title)}<small>${decisions[state[x.id]?.decision]||'待判断'}</small></button>`).join('')||'<p id="empty">没有符合条件的改动。</p>';
+}
+function buttons(list){return (list||[]).map(c=>{const n=clips.push(c)-1;return `<button data-clip="${n}">${esc(c.label)}</button>`;}).join(' ');}
+function side(x,name,title){const s=x[name];return `<section class="panel ${name}"><h3>${title}</h3><div class="location">${esc(s.location)}</div>${s.order?`<div class="order">${s.order.map(esc).join(' → ')}</div>`:''}<p class="quote">${esc(s.text)}</p><div class="bar">${buttons(s.clips)}</div>${!s.clips?.length?'<small>未提供该侧音频，不能据此确认听感。</small>':''}</section>`;}
+function detail(){
+ const x=d.items.find(i=>i.id===selected), r=state[x.id]||{decision:'',note:''};clips=[];
+ $('#detail').innerHTML=`<div class="muted">${esc(x.id)} · ${labels[x.type]} · ${x.execution==='rendered'?'已生成审核音频':'方案待渲染'}</div><h2>${esc(x.title)}</h2><div class="compare">${side(x,'before','修改前')}${side(x,'after',x.type==='move'?'调整后的顺序':'修改后')}</div><div class="section"><h3>为什么这样改</h3><p>${esc(x.reason)}</p><p class="muted">需要判断：${esc(x.risk)}</p></div>${x.junctions?.length?`<div class="section"><h3>相关接缝</h3><div class="bar">${buttons(x.junctions)}</div></div>`:''}<section class="decision"><h3>你的判断</h3><div class="bar">${Object.entries(decisions).map(([v,l])=>`<button data-decision="${v}" aria-pressed="${r.decision===v}">${x.type==='move'&&v==='restore'?'恢复原顺序':l}</button>`).join('')}<button data-clear>撤销判断</button></div><label for="note">具体意见（可写要保留的句子、时间或希望调整的位置）</label><textarea id="note" maxlength="6000" placeholder="例如：保留前一句；顺序放回故事之后；停顿再留长一点。">${esc(r.note)}</textarea><small>“保留这次修改”表示接受当前处理；“恢复原样”表示撤回该项处理。</small></section>`;
+ $('#note').oninput=()=>{state[x.id]={decision:state[x.id]?.decision||'',note:$('#note').value};save();renderList();};
+}
+$('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b){selected=b.dataset.id;renderList();detail();}};
+$('#detail').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.clip!==undefined)return play(clips[Number(b.dataset.clip)]);
+ if(b.dataset.decision!==undefined){state[selected]={decision:b.dataset.decision,note:$('#note').value};save();renderList();detail();}
+ if(b.hasAttribute('data-clear')){state[selected]={decision:'',note:$('#note').value};save();renderList();detail();}
+};
+$('#search').oninput=renderList;$('#filter').onchange=renderList;
+$('#media').innerHTML=d.media.map((m,i)=>`<label>${esc(m.label)} <input data-media="${i}" type="file" accept="audio/*"><span data-bound="${i}">未绑定</span></label>`).join('');
+const binding=new Map();
+$('#media').onchange=async e=>{
+ const i=Number(e.target.dataset.media),m=d.media[i],file=e.target.files?.[0];if(!m||!file)return;
+ const token=Symbol();binding.set(m.id,token);const status=$(`[data-bound="${i}"]`);status.textContent='正在核对音频版本…';
+ try{const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))].map(v=>v.toString(16).padStart(2,'0')).join('');
+  if(binding.get(m.id)!==token)return;
+  if(hash!==m.sha256)throw Error('文件版本不匹配，请选择本轮审核音频');
+  if(urls.has(m.id))URL.revokeObjectURL(urls.get(m.id));urls.set(m.id,URL.createObjectURL(file));status.textContent='已绑定，版本一致';
+ }catch(err){if(binding.get(m.id)===token)status.textContent=err.message;}
+};
+async function play(c){
+ const id=++sequence;audio.pause();current=null;$('#error').textContent='';
+ try{if(!urls.has(c.media))throw Error('请先在顶部“绑定本机音频”中选择对应文件');
+  audio.src=urls.get(c.media);audio.load();
+  if(audio.readyState<1)await new Promise((resolve,reject)=>{audio.onloadedmetadata=resolve;audio.onerror=()=>reject(Error('音频加载失败'));});
+  if(id!==sequence)return;
+  if(c.end>audio.duration+.1)throw Error('片段超出实际音频时长');
+  current=c;audio.currentTime=c.start;
+  $('#player-title').textContent=c.label;$('#player-range').textContent=`${time(c.start)}—${time(c.end)}`;
+  $('#replay').disabled=false;$('#stop').disabled=false;
+  await audio.play();
+ }catch(err){if(id===sequence&&err.name!=='AbortError')$('#error').textContent=err.message;}
+}
+audio.ontimeupdate=()=>{if(current&&audio.currentTime>=current.end){audio.pause();$('#player-range').textContent=`${time(current.start)}—${time(current.end)} · 片段结束，可重听`;}else if(current&&audio.currentTime<current.start)audio.currentTime=current.start;};
+$('#replay').onclick=()=>current&&play(current);$('#stop').onclick=()=>audio.pause();
+$('#export').onclick=()=>{const out={schema:1,fingerprint,episode:d.episode,version:d.version,exported_at:new Date().toISOString(),items:state};const url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='review-feedback-'+fingerprint.slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);dirty=false;$('#save-status').textContent='已导出意见 · 交回后按项处理，音频尚未修改';};
+$('#import').onclick=()=>$('#import-file').click();
+$('#import-file').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(imported.schema!==1||imported.fingerprint!==fingerprint)throw Error('意见不属于当前审核版本，未导入');const incoming=checkedRecords(imported.items);if(Object.keys(state).length&&!confirm('导入将替换当前版本的浏览器意见，继续吗？'))return;state=incoming;save();renderList();detail();$('#error').textContent='';}catch(err){$('#error').textContent=err.message;}finally{e.target.value='';}};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+renderList();detail();
+</script></body></html>
