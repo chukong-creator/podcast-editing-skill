@@ -13,3 +13,5 @@ local/
 *.f32
 *.npy
 *.npz
+output/playwright/
+.playwright-cli/
