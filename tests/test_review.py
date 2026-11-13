@@ -1,11 +1,13 @@
 import copy
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPTS=Path(__file__).resolve().parents[1]/'skills/edit-chinese-podcast/scripts'
+SCRIPTS=Path(__file__).resolve().parents[1]/'skills/edit-podcast/scripts'
 sys.path.insert(0,str(SCRIPTS))
 from build_review import build, validate
 from make_review_demo import create
@@ -49,5 +51,19 @@ class ReviewContractTests(unittest.TestCase):
         self.assertNotIn('</script><script>alert',build(self.data))
     def test_demo_will_not_overwrite_previous_work(self):
         with self.assertRaises(ValueError):create(self.path)
+
+    def test_review_cli_preserves_multilingual_text_under_ascii_locale(self):
+        text = 'Cafe\u0301 — English / 日本語 / العربية / 中文 <original>'
+        self.data['items'][0]['before']['text'] = text
+        manifest = self.path/'multilingual.json'
+        manifest.write_bytes(json.dumps(self.data, ensure_ascii=False).encode('utf-8'))
+        output = self.path/'multilingual.html'
+        env = dict(os.environ, LC_ALL='C', LANG='C', PYTHONUTF8='0', PYTHONCOERCECLOCALE='0')
+        result = subprocess.run([sys.executable, str(SCRIPTS/'build_review.py'), str(manifest),
+                                 '--output', str(output)], env=env, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = output.read_bytes().decode('utf-8')
+        payload = json.loads(page.split('type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(payload['manifest']['items'][0]['before']['text'], text)
 
 if __name__=='__main__':unittest.main()

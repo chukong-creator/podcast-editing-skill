@@ -1,4 +1,0 @@
-interface:
-  display_name: "中文播客剪辑与协作"
-  short_description: "内容取舍、自然流畅精修、可恢复试听反馈与最终版时间戳核对"
-  default_prompt: "使用 $edit-chinese-podcast，按指定音频版本完成播客剪辑或时间戳核对，并保留逐项可恢复的修改记录。"

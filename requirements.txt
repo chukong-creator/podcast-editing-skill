@@ -1,1 +1,1 @@
--r skills/edit-chinese-podcast/scripts/requirements.txt
+-r skills/edit-podcast/scripts/requirements.txt

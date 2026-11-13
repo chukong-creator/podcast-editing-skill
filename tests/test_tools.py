@@ -6,7 +6,7 @@ import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'skills/edit-chinese-podcast/scripts'))
+sys.path.insert(0, str(ROOT / 'skills/edit-podcast/scripts'))
 from timeline import compile_plan, source_to_output, output_to_source
 from update_shownotes import rewrite, update_file, digest
 import numpy as np
@@ -78,6 +78,18 @@ class ShownotesTests(unittest.TestCase):
     def test_only_timestamp_bytes_change_including_newlines(self):
         result = rewrite(self.text, chapters(), 8)
         self.assertEqual(result, self.text.replace('00:10', '00:01').replace('00:20', '00:04'))
+
+    def test_multilingual_titles_preserve_scripts_and_combining_characters(self):
+        titles = ['Finding a voice — “you know”', 'Cafe\u0301 : garder l’hésitation',
+                  '言葉を探す、その間', 'كيف نحافظ على المعنى؟', '中文 + English：切换语境']
+        original = '# Chapters / 章节\r\n' + ''.join(
+            f'00:{(i+1)*10:02d}\t{title}\r\n' for i, title in enumerate(titles))
+        rows = [{'title': title, 'seconds': i+1.5, 'verified': True,
+                 'evidence': 'Synthetic text-preservation fixture, not listening evidence'}
+                for i, title in enumerate(titles)]
+        expected = '# Chapters / 章节\r\n' + ''.join(
+            f'00:{i+1:02d}\t{title}\r\n' for i, title in enumerate(titles))
+        self.assertEqual(rewrite(original, rows, 60).encode('utf-8'), expected.encode('utf-8'))
 
     def test_concurrent_title_change_rejected(self):
         with self.assertRaises(ValueError): rewrite(self.text.replace('观点', '新观点'), chapters(), 8)

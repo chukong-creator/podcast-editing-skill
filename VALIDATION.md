@@ -2,6 +2,18 @@
 
 验证日期：2026-11-13。
 
+## Language coverage
+
+Updated 2026-11-13. The canonical skill is now `edit-podcast`; complete product introductions are available in [English](README.md) and [Simplified Chinese](README.zh-CN.md).
+
+- **Workflow:** language-aware guidance separates recording, review, and show-notes languages. It requires representative transcription and editing trials for new languages, and preserves code-switching and original wording.
+- **Real recordings:** editing lessons and chapter checks currently come from a Chinese-language episode. Full-episode quality in English and other languages has not been verified.
+- **Text integrity:** all 26 executable tests passed. New cases preserve English, French combining accents, Japanese, Arabic, and Chinese/English mixed text during timestamp replacement and review-page generation. The review generator was exercised through its CLI under an ASCII locale; text I/O is explicitly UTF-8.
+- **Interface:** the review page still uses Simplified Chinese labels. English UI, other UI translations, and complete RTL layout are not implemented. Unicode preservation is not language-specific listening validation.
+- **Packaging:** all 18 installed skill files match the renamed source. The old installation was backed up outside the active skills directory. Format validation and demo generation through the installed `edit-podcast` path passed.
+- **Introductions:** both READMEs render through GitHub Markdown, retain the review screenshots, and provide working relative links and language switching. Detailed earlier evidence is recorded below in Chinese.
+
+
 ## 已完成
 
 - Skill 创建器的格式校验通过：命名、前置元数据与未完成模板检查。

@@ -64,7 +64,7 @@ def build(data):
     envelope = json.dumps({'manifest': data, 'fingerprint': fingerprint}, ensure_ascii=False, allow_nan=False)
     # Script-tag contents are not HTML text nodes: escape closing tags explicitly.
     envelope = envelope.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
-    template = (Path(__file__).resolve().parents[1] / 'assets' / 'review-page.html').read_text()
+    template = (Path(__file__).resolve().parents[1] / 'assets' / 'review-page.html').read_text(encoding='utf-8')
     return template.replace('__REVIEW_DATA__', envelope)
 
 def main():
@@ -73,9 +73,9 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
     try:
-        rendered = build(json.loads(args.manifest.read_text()))
+        rendered = build(json.loads(args.manifest.read_text(encoding='utf-8')))
         # Exclusive create keeps earlier review snapshots and decisions recoverable.
-        with args.output.open('x') as f:
+        with args.output.open('x', encoding='utf-8') as f:
             f.write(rendered)
     except (ValueError, OSError, KeyError, TypeError) as error:
         parser.exit(1, f'Review page not created: {error}\n')

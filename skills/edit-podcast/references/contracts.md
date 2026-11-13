@@ -31,7 +31,7 @@ Python 3.10+。`timeline.py` 只需标准库；`update_shownotes.py` 另需 ffpr
 要恢复既有剪口，在 `disabled_base_ids` 写入 ID 与原因；只在当前修复授权范围内使用。新剪口与其重叠时，该部分声音仍然被删除，必须检查编译结果。保护段与任何有效剪口冲突都报错。
 
 ```sh
-python skills/edit-chinese-podcast/scripts/timeline.py /path/to/plan.json --output /path/to/new-map.json
+python skills/edit-podcast/scripts/timeline.py /path/to/plan.json --output /path/to/new-map.json
 ```
 
 输出 `keeps`、`cuts`、实际移除帧数、输出帧数和待审核 ID。保留区间含源和输出起止，便于从一个原声一次渲染以及逆向定位。`source_to_output` 对被删位置返回 deleted，不得把其接点默认为有效章节；`output_to_source` 在拼接点返回后一个保留段并标注 join，复核时还需查看前一个段的结尾。
@@ -52,7 +52,7 @@ python skills/edit-chinese-podcast/scripts/timeline.py /path/to/plan.json --outp
 搜索范围针对锚点音频，不保证回推的章节起点一定在此范围内；负数或越界候选必须舍弃。工具保留多个匹配，不自行把输出写成“已核对”。范围可先宽后窄；正文搜索应考虑片头重复，并留出匹配窗口长度。
 
 ```sh
-python skills/edit-chinese-podcast/scripts/align_chapters.py --reference /path/to/old.mp3 --target /path/to/final.mp3 --chapters /path/to/search.json --output /path/to/proposals.json
+python skills/edit-podcast/scripts/align_chapters.py --reference /path/to/old.mp3 --target /path/to/final.mp3 --chapters /path/to/search.json --output /path/to/proposals.json
 ```
 
 局部语义核对后，另建 [时间戳参考](timestamps.md) 中的 verified 清单。不得只因锚点分数高就把所有条目改为 verified。
@@ -62,7 +62,7 @@ python skills/edit-chinese-podcast/scripts/align_chapters.py --reference /path/t
 输入文案使用行首时间格式，例如 `01:23 标题` 或 `01:02:03 标题`。有加粗时间、表格时间等其他格式时先调整工具或用保留原格式的专门方式，不强行改正文配合工具。
 
 ```sh
-python skills/edit-chinese-podcast/scripts/update_shownotes.py --input /path/to/shownotes.md --audio /path/to/final.mp3 --manifest /path/to/verified.json --output /path/to/shownotes-final.md
+python skills/edit-podcast/scripts/update_shownotes.py --input /path/to/shownotes.md --audio /path/to/final.mp3 --manifest /path/to/verified.json --output /path/to/shownotes-final.md
 ```
 
 工具拒绝覆盖任何已有输出文件，拒绝修改音频或输入文案。标题、顺序、条数不匹配会报错，便于发现用户的并行修改。音频哈希和实测时长不符时，先重新确定版本，不用改清单数值绕过检查。
