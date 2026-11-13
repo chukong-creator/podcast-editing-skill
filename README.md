@@ -31,21 +31,21 @@ The review page lists each content cut, pause adjustment, filler edit, reorder, 
 
 Each item shows **what changed, where it was and where it is now, and why the change was proposed**. Compare the original passage in context with the actual edited audio, then record your decision:
 
-| Your decision | Current interface label | What it means |
-|---|---|---|
-| Keep this change | 保留这次修改 | Accept the edit as shown |
-| Restore the original | 恢复原样 / 恢复原顺序 | Undo this edit or return the passage to its original position |
-| Adjust partly | 部分调整 | Specify what to preserve or change in a note |
-| Discuss | 待讨论 | Leave a question open for another pass |
+| Your decision | What it means |
+|---|---|
+| Keep this change | Accept the edit as shown |
+| Restore original / Restore original order | Undo this edit or return the passage to its original position |
+| Adjust partly | Specify what to preserve or change in a note |
+| Discuss | Leave a question open for another pass |
 
-![Review an individual edit: compare the original and edited passage, listen, and record a decision. The current interface uses Chinese labels.](docs/images/review-decisions.png)
+![Review an individual edit: compare the original and edited passage, listen, and record a decision.](docs/images/review-decisions.en.png)
 
 For a reorder, compare the original and new sequence, the entry and exit at the new location, and the join left behind at the original location.
 
 <details>
 <summary>See the reorder review page</summary>
 
-![Reorder review with original and new sequences, three audition points, and individual decisions.](docs/images/review-order.png)
+![Reorder review with original and new sequences, three audition points, and individual decisions.](docs/images/review-order.en.png)
 
 </details>
 
@@ -112,7 +112,7 @@ The editorial workflow, version tracking, individual decisions, and chapter chec
 
 The real editing lessons so far come from a Chinese-language episode. Full-episode results in English and other languages still need validation with real recordings. Text-preservation checks establish that characters survive processing; they do not prove transcription quality or natural delivery.
 
-**The bundled review interface currently uses Simplified Chinese labels.** It can display Unicode content in other languages, but an English interface, other UI translations, and a complete right-to-left layout have not been implemented. The Chinese and English READMEs are product introductions, not a claim of full interface localization.
+**The review page is available in English and Simplified Chinese.** Ask Codex to use your preferred interface language when generating the page. This changes the controls and status messages, not the transcript or recorded content. Other interface translations and a complete right-to-left layout are not implemented.
 
 ## Before you begin
 
@@ -140,10 +140,10 @@ Copy the entire `skills/edit-podcast` directory to `${CODEX_HOME:-$HOME/.codex}/
 Generate a synthetic demo from the repository root, using a fresh output directory:
 
 ```sh
-python3 skills/edit-podcast/scripts/make_review_demo.py /path/to/new-demo-folder
+python3 skills/edit-podcast/scripts/make_review_demo.py /path/to/new-demo-folder --language en
 ```
 
-Open the generated `review.html` and select the two WAV files from the same folder in the page's audio controls. You can then audition clips and record decisions.
+Open the generated `review.html` and select the two WAV files from the same folder in the page's audio controls. You can then audition clips and record decisions. Use `--language zh-CN` for the Chinese demo. For actual episode manifests, `build_review.py` accepts the same language option; the underlying content and feedback identity remain unchanged.
 
 Audio alignment needs FFmpeg/ffprobe; waveform scripts also need NumPy/SciPy. Transcription and audio editing tools are selected for the actual environment and language. The review-page generator uses the Python standard library only.
 

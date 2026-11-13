@@ -28,7 +28,7 @@ Check complete sound boundaries, neighboring phonemes, inflections, breath, and 
 
 Keep transcript excerpts in Unicode and in the original language. Do not normalize spelling, case, diacritics, punctuation, or script just to simplify timestamp matching. Maintain speaker and language annotations when needed; distinguish original speech, corrected transcription, translated explanations, and editorial suggestions.
 
-For right-to-left scripts, verify the rendered original text, punctuation, mixed Latin names, and timecodes in the chosen review interface. The current bundled interface has Chinese labels and no complete RTL layout. Adapt and test an appropriate interface when required; do not claim full RTL support from successful JSON or text encoding alone.
+For right-to-left scripts, verify the rendered original text, punctuation, mixed Latin names, and timecodes in the chosen review interface. The bundled interface offers English and Simplified Chinese labels, selected at page generation with `--language en` or `--language zh-CN`. It has no complete RTL layout. Adapt and test an appropriate interface when required; do not claim full RTL support from successful JSON or text encoding alone.
 
 ## Report evidence at the right level
 

@@ -108,7 +108,7 @@ AI 会准备具体方案和试听材料。你主要决定哪些表达必须保�
 
 当前已积累的真实剪辑案例是中文播客；英文和其他语言的整期剪辑效果还需要实际录音验证。下方验证说明区分工具功能与语言听感效果。
 
-**附带审核页目前使用简体中文界面**，可展示不同语言的 Unicode 文本；英文界面、从右到左的完整布局和其他语言界面尚未实现。中英文 README 是产品介绍，不代表所有界面已经完成多语言适配。
+**审核页现已提供简体中文和英文界面。** 生成时告诉 Codex 你希望使用哪一种；界面语言只影响按钮和提示，不翻译原始内容，也不改变审核意见的归属。其他语言界面与完整的从右到左布局尚未实现。英文页面截图可在 [English 介绍](README.md#review-every-change) 查看。
 
 ## 使用前需要知道
 
@@ -136,10 +136,10 @@ AI 会准备具体方案和试听材料。你主要决定哪些表达必须保�
 生成合成演示（在仓库根目录执行，输出目录需为新的目录）：
 
 ```sh
-python3 skills/edit-podcast/scripts/make_review_demo.py /path/to/new-demo-folder
+python3 skills/edit-podcast/scripts/make_review_demo.py /path/to/new-demo-folder --language zh-CN
 ```
 
-打开生成的 `review.html`，在页面顶部选择同目录的两份 WAV，即可试听和记录意见。
+打开生成的 `review.html`，在页面顶部选择同目录的两份 WAV，即可试听和记录意见。英文演示改用 `--language en`；实际清单的 `build_review.py` 同样支持这两个选项。
 
 本地音频定位需 FFmpeg/ffprobe，波形脚本需 NumPy/SciPy；转写和音频编辑工具按环境选择。审核页生成器只需 Python 标准库。开发验证使用独立环境：
 

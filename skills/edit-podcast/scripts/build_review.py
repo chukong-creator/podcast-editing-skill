@@ -57,7 +57,9 @@ def validate(data):
             raise ValueError('An unrendered proposal cannot claim edited playback')
     return data
 
-def build(data):
+def build(data, language="zh-CN"):
+    if language not in ("zh-CN", "en"):
+        raise ValueError("Supported interface languages: zh-CN, en")
     validate(data)
     payload = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False)
     fingerprint = hashlib.sha256(payload.encode()).hexdigest()
@@ -65,15 +67,24 @@ def build(data):
     # Script-tag contents are not HTML text nodes: escape closing tags explicitly.
     envelope = envelope.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
     template = (Path(__file__).resolve().parents[1] / 'assets' / 'review-page.html').read_text(encoding='utf-8')
+    if language == 'en':
+        catalog = json.loads((Path(__file__).resolve().parents[1] / 'assets' / 'review-ui.en.json').read_text(encoding='utf-8'))
+        # Localize the UI before embedding content. Never translate source transcripts.
+        for original in catalog:
+            if original not in template:
+                raise ValueError(f'Stale UI translation key: {original}')
+        for original in sorted(catalog, key=len, reverse=True):
+            template = template.replace(original, catalog[original])
     return template.replace('__REVIEW_DATA__', envelope)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--language', choices=['zh-CN', 'en'], default='zh-CN')
     args = parser.parse_args()
     try:
-        rendered = build(json.loads(args.manifest.read_text(encoding='utf-8')))
+        rendered = build(json.loads(args.manifest.read_text(encoding='utf-8')), language=args.language)
         # Exclusive create keeps earlier review snapshots and decisions recoverable.
         with args.output.open('x', encoding='utf-8') as f:
             f.write(rendered)

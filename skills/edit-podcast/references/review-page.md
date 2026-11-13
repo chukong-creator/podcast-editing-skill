@@ -5,8 +5,10 @@
 ## 生成
 
 ```sh
-python3 scripts/build_review.py /path/to/review-manifest.json --output /path/to/review.html
+python3 scripts/build_review.py /path/to/review-manifest.json --output /path/to/review.html --language en
 ```
+
+界面支持 `--language en` 和 `--language zh-CN`（默认）。选择用户的审核沟通语言，已明确的偏好不重复询问。英文界面翻译按钮、筛选、状态及错误提示，不翻译清单内容；同一清单生成的中英文页面使用相同内容指纹，意见可兼容导入。
 
 在 Skill 目录执行，或使用脚本完整路径。拒绝覆盖已有页面。页面中的音频由用户选择本机文件，核对 SHA256 后绑定，无需复制、上传原声或暴露绝对路径。刷新后可能需要重新绑定音频；意见仍按同一清单暂存。文件较大时，浏览器校验会暂时占用相应内存。
 
@@ -31,7 +33,7 @@ python3 scripts/build_review.py /path/to/review-manifest.json --output /path/to/
 
 `junctions` 结构同 clips，调序时对应“新位置进入”“新位置离开”“原位置抽走后”。已渲染项目从实际文件取位置；未渲染方案禁止提供 after.clips 和 junctions 冒充成片。无音频的地方页面明确提示不能确认听感。
 
-可运行 `scripts/make_review_demo.py /path/to/new-folder` 获得完整合成 `manifest.json` 示例及页面和两份 WAV。示例的三个条目仅为测试，不是节目必须有三处修改；提示音不能用于证明自然听感。
+可运行 `scripts/make_review_demo.py /path/to/new-folder --language en` 获得完整合成 `manifest.json` 示例及页面和两份 WAV。演示生成器同时提供中文和英文的虚构说明及同一组提示音；这项演示翻译不作用于真实节目。示例的三个条目仅为测试，不是节目必须有三处修改；提示音不能用于证明自然听感。
 
 ## 意见格式与执行边界
 

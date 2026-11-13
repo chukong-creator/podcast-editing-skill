@@ -8,9 +8,9 @@ Updated 2026-11-13. The canonical skill is now `edit-podcast`; complete product 
 
 - **Workflow:** language-aware guidance separates recording, review, and show-notes languages. It requires representative transcription and editing trials for new languages, and preserves code-switching and original wording.
 - **Real recordings:** editing lessons and chapter checks currently come from a Chinese-language episode. Full-episode quality in English and other languages has not been verified.
-- **Text integrity:** all 26 executable tests passed. New cases preserve English, French combining accents, Japanese, Arabic, and Chinese/English mixed text during timestamp replacement and review-page generation. The review generator was exercised through its CLI under an ASCII locale; text I/O is explicitly UTF-8.
-- **Interface:** the review page still uses Simplified Chinese labels. English UI, other UI translations, and complete RTL layout are not implemented. Unicode preservation is not language-specific listening validation.
-- **Packaging:** all 18 installed skill files match the renamed source. The old installation was backed up outside the active skills directory. Format validation and demo generation through the installed `edit-podcast` path passed.
+- **Text integrity:** all 28 executable tests passed. New cases preserve English, French combining accents, Japanese, Arabic, and Chinese/English mixed text during timestamp replacement and review-page generation. The review generator was exercised through its CLI under an ASCII locale; text I/O is explicitly UTF-8.
+- **Interface:** English and Simplified Chinese review interfaces are available. The language choice translates controls and statuses without changing transcript content or feedback identity. Other UI translations and complete RTL layout are not implemented. Unicode preservation is not language-specific listening validation.
+- **Packaging:** all 20 installed skill files match the source, including the English interface and demo catalogs. The old installation was backed up outside the active skills directory. Format validation and demo generation through the installed `edit-podcast` path passed.
 - **Introductions:** both READMEs render through GitHub Markdown, retain the review screenshots, and provide working relative links and language switching. Detailed earlier evidence is recorded below in Chinese.
 
 
@@ -53,3 +53,13 @@ Updated 2026-11-13. The canonical skill is now `edit-podcast`; complete product 
 - 安装副本的 17 个文件与仓库源一致，实际调用安装路径的生成器，输出与仓库生成页面逐字节一致。
 - 桌面截图为实际可操作页面；390 像素宽度没有横向溢出，逐项选择可操作。README 两张新版截图使用合成示例，明确不对应真实节目。
 - 文件和媒体范围校验、浏览器操作及合成提示音不等于真人听感验收；未对整期真实录音重新渲染，也未验证新页面在其他浏览器或超大文件上的表现。
+
+
+## 第三轮：英文审核界面与截图
+
+- 英文界面与中文版共用审核数据和版本指纹；生成时选择 `--language en` 或 `--language zh-CN`，不自动翻译节目原文。
+- 28 项测试通过。新增验证中英文界面保持原文、版本指纹和审核数据一致；英文演示保持原始音频哈希、剪辑 ID 和试听区间一致。
+- 实际 Chromium 验证：逐项选择与备注、刷新恢复、待判断筛选、意见导出；错误音频版本的英文提示、正确文件验证、指定片段跳转、末尾停止和重听。
+- 390 像素宽度无横向溢出，决策按钮可操作；打开同一清单的中文版后，英文界面中保存的选择与备注仍然保留。
+- 英文 README 使用真实页面截图 `review-decisions.en.png` 和 `review-order.en.png`，尺寸均为 1440 × 1500；中文版保留中文截图。截图中的英文示例与审核备注均明确为演示，不含真实节目音频。
+- 验证使用本地 HTTP 预览和合成提示音，证明页面交互与打包可用，不代表英文整期录音的听感已经验证。

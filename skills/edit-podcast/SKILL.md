@@ -59,6 +59,6 @@ Included helpers:
 - `scripts/align_chapters.py`: propose waveform-based chapter locations, exposing repeated matches and disagreement.
 - `scripts/update_shownotes.py`: replace only reviewed times after verifying audio identity, duration, and unchanged chapter text.
 
-The bundled review interface currently uses Simplified Chinese labels; introductions are available in Chinese and English. Unicode content support does not imply full UI localization or verified audio quality in every language. Review labels may be adapted for the user when requested, with normal interaction checks.
+The bundled review interface supports English and Simplified Chinese. Generate it with `--language en` or `--language zh-CN` to match the preferred review language; reuse the existing explicit choice. This localizes interface labels and messages only, preserving transcript content and feedback identity. For other interface languages, agree on a supported interface or adapt and test it. Unicode content support does not establish full RTL layout or verified audio quality in every language.
 
 The [lessons](references/lessons.md) come from a Chinese-language episode. Use their decision principles, not their word lists, counts, durations, or language-specific assumptions as universal rules.

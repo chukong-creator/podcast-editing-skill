@@ -10,7 +10,9 @@ import wave
 from build_review import build
 
 
-def create(folder):
+def create(folder, language="zh-CN"):
+    if language not in ("zh-CN", "en"):
+        raise ValueError("Supported demo languages: zh-CN, en")
     folder.mkdir(parents=True, exist_ok=True)
     if any((folder/name).exists() for name in ('original.wav','edited.wav','manifest.json','review.html')):
         raise ValueError('Demo output already exists; use a fresh directory')
@@ -35,12 +37,24 @@ def create(folder):
       dict(id='M01',type='move',title='将片段 C 提前到片段 B 之前',execution='rendered',reason='用片段顺序演示调序审核：同时检查原位置抽走后的接法，以及新位置的进入和离开。',risk='请判断是否接受这次顺序调整；真实节目还需核对指代、时间关系和因果关系。',before=side('片段 C 原本位于 B 与 D 之间。这里用不同频率提示音代替真实内容。','原版 C：00:06—00:08',[clip('听原顺序及上下文','original',4,10)],['A','空档','B','C','D']),after=side('片段 C 移到 B 前；C 内容不删，原空档缩短另见 P01。','修改后 C：00:02.5—00:04.5',[clip('听新顺序及上下文','edited',1,8)],['A','短气口','C','B','D']),junctions=[clip('听新位置进入','edited',1.5,3.5),clip('听新位置离开','edited',3.5,5.5),clip('听原位置抽走后','edited',5.5,7.5)]),
       dict(id='D01',type='cut',title='删除片段 D 中的一秒示例声音',execution='rendered',reason='演示如何逐项查看删除范围与真实剪后接缝，不代表这一秒在真实节目中应该删。',risk='选择保留这次删除、恢复原样，或在备注中说明部分恢复范围。',before=side('片段 D 的示例声音中，00:10—00:11 被列为删除范围。','原版 00:10—00:11',[clip('听被删声音及上下文','original',9,12)]),after=side('删除后前后直接相接；修改后接点为 00:08.5。','修改后接点 00:08.5',[clip('听实际剪后接缝','edited',7.5,9.5)]))
     ])
+    if language == 'en':
+        catalog = json.loads((Path(__file__).resolve().parents[1] / 'assets' / 'review-demo.en.json').read_text(encoding='utf-8'))
+        def translate(value):
+            if isinstance(value, str):
+                return catalog.get(value, value)
+            if isinstance(value, list):
+                return [translate(v) for v in value]
+            if isinstance(value, dict):
+                return {k: translate(v) for k, v in value.items()}
+            return value
+        data = translate(data)
     (folder/'manifest.json').write_text(json.dumps(data,ensure_ascii=False,indent=2), encoding='utf-8')
-    (folder/'review.html').write_text(build(data), encoding='utf-8')
+    (folder/'review.html').write_text(build(data, language=language), encoding='utf-8')
     return data
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('output',type=Path)
+    parser.add_argument('--language', choices=['zh-CN', 'en'], default='zh-CN')
     args=parser.parse_args()
-    try:create(args.output)
+    try:create(args.output, language=args.language)
     except (OSError,ValueError) as error:parser.exit(1,str(error)+'\n')

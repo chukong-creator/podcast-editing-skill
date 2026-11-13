@@ -66,4 +66,32 @@ class ReviewContractTests(unittest.TestCase):
         payload = json.loads(page.split('type="application/json">')[1].split('</script>')[0])
         self.assertEqual(payload['manifest']['items'][0]['before']['text'], text)
 
+    def test_ui_language_preserves_content_and_feedback_identity(self):
+        self.data['items'][0]['before']['text'] = '原话不翻译 / Cafe\u0301 / العربية'
+        envelopes = []
+        for language in ('zh-CN', 'en'):
+            page = build(self.data, language=language)
+            raw = page.split('type="application/json">')[1].split('</script>')[0]
+            envelopes.append(json.loads(raw))
+        self.assertEqual(envelopes[0], envelopes[1])
+        self.assertEqual(envelopes[1]['manifest'], self.data)
+        with self.assertRaises(ValueError):
+            build(self.data, language='unknown')
+
+    def test_english_demo_keeps_audio_and_change_mapping(self):
+        english = create(self.path/'english', language='en')
+        self.assertEqual(english['expected_change_ids'], self.data['expected_change_ids'])
+        for original, translated in zip(self.data['media'], english['media']):
+            self.assertEqual(original['sha256'], translated['sha256'])
+            self.assertEqual(original['duration'], translated['duration'])
+        for original, translated in zip(self.data['items'], english['items']):
+            self.assertEqual(original['id'], translated['id'])
+            for side in ('before', 'after'):
+                for a, b in zip(original[side]['clips'], translated[side]['clips']):
+                    self.assertEqual((a['media'], a['start'], a['end']),
+                                     (b['media'], b['start'], b['end']))
+        import re
+        page = (self.path/'english'/'review.html').read_text(encoding='utf-8')
+        self.assertIsNone(re.search(r'[\u3400-\u9fff]', page), 'English demo contains untranslated Chinese UI or fixture text')
+
 if __name__=='__main__':unittest.main()
