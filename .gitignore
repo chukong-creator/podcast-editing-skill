@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+runs/
+local/
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.f32
+*.npy
+*.npz
