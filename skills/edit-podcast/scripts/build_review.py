@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-TYPES = {'cut', 'pause', 'filler', 'move', 'intro'}
+TYPES = {'cut', 'pause', 'filler', 'move', 'intro', 'music', 'level'}
 
 def validate(data):
     for key in ('episode', 'version', 'source_version'):

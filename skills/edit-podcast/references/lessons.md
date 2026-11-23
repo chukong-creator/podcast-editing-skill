@@ -1,20 +1,17 @@
-# 一次真实磨合的教训
+# Case studies for podcast editing and review
 
-案例来自一期中文播客；判断机制可迁移，词语、音界和语速经验须在目标语言中重新核对。
+These anonymized cases came from two Chinese-language panel episodes. Reuse the decision checks on the current material. Calibrate language, pacing, intro length, and sound targets on the current show.
 
-以下是决策的脱敏摘要，不包含整期转写、家庭细节或原始音频。
+| What happened | Check to reuse |
+|---|---|
+| A batch pass compressed pauses to a uniform length and removed ordinary connective words. Two reported joins led to a wider review and the original transitions were restored. | Compare a stretch of complete dialogue before applying a rule to the whole episode. Include people waiting for each other, agreeing, and thinking aloud. Keep the conversational work of the pause or phrase. |
+| An apparently redundant connector was cut inside a syllable. Repeated stance markers sometimes still conveyed uncertainty. | Check the whole sound on both sides of a candidate. Preserve the qualifying statement and whichever repetition fits the full delivery. |
+| An early cut removed both an on-screen explanation and the speakers' disagreement and joking about tools. The discussion was restored while the screen-dependent material stayed out. In another edit, light exchanges between friends were selectively restored. | Ask what the passage contributes to the listener's picture of the people and the topic. Cut at the boundary between that contribution and dispensable procedure or repetition. |
+| Grouping two segments about AI put several minutes between a specific question and its answer. Another removal left a question without the comparison it responded to. | Follow complete exchanges across the edit. Check both the location from which you remove material and the location where you insert it. Include this kind of case when trying a new sequence. |
+| A letter excerpt was tested near the program introduction. In the later manual cut it appeared near the closing and part of it was shortened. | Compare the function of each location. Locate the actual surviving excerpt and its neighbors on the user's cut before reusing an editorial decision or marker. |
+| An older file called “final” was several minutes longer than the designated final. Some speech matched at the same time, but later offsets varied. | Bind references by file identity and measure distributed anchors. Map the surviving excerpts individually where the offsets change. |
+| The same highlight occurred in the preview and body, and a short preview excerpt needed its spoken attribution restored. | Constrain chapter matches to the body and check multiple anchors. Review the full intro with the attribution, tails of words, and transition into the formal opening. |
+| A mixed episode had both loud responses and sustained quiet speech. Matching a previous episode's integrated level did not answer how consistent the voices were inside this episode. | Compare quiet, ordinary, and loud speech separately. Protect music-only regions during dialogue leveling. Check real output levels and peaks, including the final codec. |
+| A new review page showed the latest edits but omitted four reorders still active in the master. | Derive expected review IDs from the effective edit ledger, including carried-forward edits that are in scope for the review. Put the most important auditions first while keeping the complete list available. |
 
-| 曾出现的情况 | 应沉淀的做法 | 不应泛化的结论 |
-|---|---|---|
-| 正常“就是”被删，两处衔接不自然 | 绑定试听版位置，检查音界、承接和邻近停顿，恢复完整局部上下文 | 所有“就是”必须删除／必须保留 |
-| 统一压停顿导致急促，全部恢复又留下大空档 | 按句内、句尾、交接、强调分类，试连续比例；包含呼吸的空档整体评估、局部缩短 | 一个秒数或比例适合所有节目 |
-| “然后”切到音节内部 | 重定位完整词，检查相邻词；必要时换接法或撤回 | ASR 看起来少一个词就证明成功 |
-| 重复“我觉得”中有些表达立场 | 只减无推进的重起，保留完整一次和必要限定 | 所有“我觉得”都没有信息 |
-| 用户手工剪过新版 | 新文件成为内容依据，旧版只作对照，不恢复已删故事 | 总应回到最早录音重剪 |
-| 片头引语开头不完整 | 保留必要引语，金句间及进入正片前各有气口 | 单句刺激就能当片头 |
-| 章节匹配命中片头重复金句 | 多锚点、正文范围、顺序、局部语义共同确认 | 最高相关分数就是正确章节 |
-| 介绍冗长、结构乱 | 简洁交代主要内容，用清楚分组和具体章节承接 | 增加悬念和情绪铺陈总能提高吸引力 |
-
-那次温和精修新增22处、缩短约14秒，技术核对通过，但没有人工全程听审。它说明可记录、可恢复、可检查的流程已跑通，不证明这些具体剪点或力度适合下一期，也不证明听感完全满意。
-
-可复用的合作机制：用户用具体听感指出问题 → AI 回到版本与原声解释机制 → 准备局部可比较修订 → 检查同类风险 → 保留已确认成果 → 报告完成与未完成的验证。不要让用户反复承担找问题、找版本、找同一段音频的机械劳动。
+The cases support checks of what was retained, where it landed, and what levels were measured. They leave full listening and acceptance to the actual review.

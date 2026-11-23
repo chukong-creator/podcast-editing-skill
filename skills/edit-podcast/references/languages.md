@@ -32,4 +32,4 @@ For right-to-left scripts, verify the rendered original text, punctuation, mixed
 
 ## Report evidence at the right level
 
-Separate file/timeline integrity, transcription adequacy, semantic review, boundary review, and fluent listening. The current real editing lessons are from a Chinese-language episode; other languages require real-recording trials. Unicode regression tests establish preservation of text, not transcription quality, cultural fit, or listener experience.
+Separate file/timeline integrity, transcription adequacy, semantic review, boundary review, and fluent listening. The current real editing cases are from Chinese-language episodes. Establish a reliable editing and listening route on the target recording. Unicode regression tests establish text preservation.

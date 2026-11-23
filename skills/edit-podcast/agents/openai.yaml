@@ -1,4 +1,4 @@
 interface:
   display_name: "Podcast Editing & Review"
-  short_description: "Reversible podcast edits, listening review, and chapter timing"
-  default_prompt: "Use $edit-podcast to work from my chosen audio version, preserve its original language, and prepare edits with per-change review and recoverable records."
+  short_description: "Edit, mix, and review podcasts from the version you choose"
+  default_prompt: "Use $edit-podcast with my chosen audio. Work on the stage I request and give me comparisons I can listen to and review."

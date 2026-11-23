@@ -19,10 +19,10 @@ python3 scripts/build_review.py /path/to/review-manifest.json --output /path/to/
 | `episode`, `version`, `source_version` | 节目、本次审核版本、对照源版本 |
 | `demo` | 真实项目为 false；演示必须为 true |
 | `media[]` | 每份原音和实际审核音频的 `id`、`label`、真实 `sha256`、实际 `duration`（秒） |
-| `expected_change_ids[]` | 从完整剪辑日志独立提取的所有改动 ID；不能从打算展示的条目反推 |
-| `items[]` | 每一个改动，须与完整 ID 清单相符；不能省略“低风险”改动 |
+| `expected_change_ids[]` | 从有效剪辑日志独立提取本次审听范围内所有改动 ID，纳入仍生效的沿用调序等结构改动 |
+| `items[]` | 和完整 ID 清单相符，按用户最需要判断的改动优先排列，保留低风险改动 |
 
-条目含 `id`、`type`（cut / pause / filler / move / intro）、`title`、`reason`、`risk`、`execution`（proposal / rendered）、`before`、`after`、可选 `junctions`。
+条目含 `id`、`type`（cut / pause / filler / move / intro / music / level）、`title`、`reason`、`risk`、`execution`（proposal / rendered）、`before`、`after`、可选 `junctions`。music 和 level 条目的 text 可描述处理前后的声音、选择的力度和实测结果，使用源文件和交付音频中相同内容的区间做对照。
 
 `before` / `after` 分别含：
 

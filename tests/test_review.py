@@ -78,6 +78,30 @@ class ReviewContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build(self.data, language='unknown')
 
+    def test_music_and_level_changes_are_reviewable_in_both_languages(self):
+        for change_type in ('music', 'level'):
+            item = copy.deepcopy(self.data['items'][0])
+            item.update(id=change_type, type=change_type)
+            self.data['items'].append(item)
+            self.data['expected_change_ids'].append(change_type)
+
+        fingerprints = []
+        labels = {
+            'zh-CN': {'music': '配乐调整', 'level': '音量调整'},
+            'en': {'music': 'Music edits', 'level': 'Level adjustments'},
+        }
+        for language, translations in labels.items():
+            with self.subTest(language=language):
+                page = build(self.data, language=language)
+                payload = page.split('type="application/json">')[1].split('</script>')[0]
+                envelope = json.loads(payload)
+                fingerprints.append(envelope['fingerprint'])
+                self.assertEqual(envelope['manifest'], self.data)
+                for change_type, label in translations.items():
+                    self.assertIn(f'<option value="{change_type}">{label}</option>', page)
+                    self.assertIn(f"{change_type}:'{label}'", page)
+        self.assertEqual(fingerprints[0], fingerprints[1])
+
     def test_english_demo_keeps_audio_and_change_mapping(self):
         english = create(self.path/'english', language='en')
         self.assertEqual(english['expected_change_ids'], self.data['expected_change_ids'])
