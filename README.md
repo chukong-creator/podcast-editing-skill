@@ -1,8 +1,8 @@
-# Edit your podcast with Codex
+# Podcast Editing & Review
 
 **English** · [简体中文](README.zh-CN.md)
 
-Give Codex a podcast recording or a cut you've already made, and tell it what you want to change. With `edit-podcast`, you can try a single edit, mix a finished conversation, or fix the chapters after your last export. **Hear the original and the edit side by side before deciding what stays.**
+Give your AI agent a podcast recording or a cut you've already made, and tell it what you want to change. With `edit-podcast`, you can try a single edit, mix a finished conversation, or fix the chapters after your last export. **Hear the original and the edit side by side before deciding what stays.**
 
 ## What can it do for me?
 
@@ -10,7 +10,7 @@ Give Codex a podcast recording or a cut you've already made, and tell it what yo
 |---|---|
 | **I recorded a long conversation. Where should I cut?** | A timed map of the conversation and suggested cuts, with an explanation of what each major cut would remove and how the surrounding parts fit together. |
 | **The content is there, but some parts drag or feel rushed.** | Before-and-after clips so you can judge restarts, pauses, and handoffs between speakers. |
-| **I've already made my own cut. Can we start there?** | Edits based on the file you choose. Codex locates earlier chapters, passages to keep, and changes you've already reviewed when they matter to the new cut. |
+| **I've already made my own cut. Can we start there?** | Edits based on the file you choose. Your agent locates earlier chapters, passages to keep, and changes you've already reviewed when they matter to the new cut. |
 | **The conversation is ready. I need an intro, music, or more even voices.** | Intro candidates and mix comparisons. You choose the excerpts and their order, and can check measured loudness and peaks in the export. |
 | **I've exported the final audio. My show notes are out of sync.** | Chapter times you can paste back into your existing show notes, with the titles, groups, and copy preserved. |
 
@@ -18,7 +18,7 @@ Give Codex a podcast recording or a cut you've already made, and tell it what yo
 
 Start with the edits that need your judgment. In the review page, you can see why each edit was made, find it in both versions, and hear the clips. When a section moves, you can hear how it starts and ends at the new position and what the old position sounds like without it.
 
-Choose **Keep this change**, **Restore original**, **Adjust partly**, or **Discuss**. You can leave a note such as “Give her a little more room before the reply.” Export your decisions back to Codex to guide the next revision.
+Choose **Keep this change**, **Restore original**, **Adjust partly**, or **Discuss**. You can leave a note such as “Give her a little more room before the reply.” Export your decisions and give them to your agent for the next revision.
 
 ![Review page showing the original and edited excerpts, the reason for the edit, and decision controls](docs/images/review-decisions.en.png)
 
@@ -33,17 +33,15 @@ The screenshots use synthetic examples. For your own episode, choose your audio 
 
 ## How do I start?
 
-Copy this request into Codex. After installation, open a new session and invoke `$edit-podcast`.
+If your agent supports Skills, install the `skills/edit-podcast` directory using your platform's instructions. You can also clone or download this repository and ask your agent to read `skills/edit-podcast/SKILL.md` directly. Keep the rest of the skill directory alongside it so the agent can use its references and scripts.
 
-> Install skills/edit-podcast from https://github.com/chukong-creator/podcast-editing-skill. If I already have the skill, compare the two copies and preserve any local changes.
+For your first pass, put a short recording in your project. Tell your agent which file to use, what you want to keep, and what to work on.
 
-For your first pass, put a short recording in your project. Tell Codex which file to use, what you want to keep, and what to work on.
-
-> Use $edit-podcast to try editing just the first three minutes. Keep the breaths and laughs between speakers. Give me the original and one edited version so I can hear how it feels.
+> Use the edit-podcast skill to try editing just the first three minutes. Keep the breaths and laughs between speakers. Give me the original and one edited version so I can hear how it feels.
 
 You can also start with one job on a finished episode.
 
-> Use $edit-podcast with this final MP3 and update only the chapter times in my show notes.
+> Use the edit-podcast skill with this final MP3 and update only the chapter times in my show notes.
 
 <details>
 <summary>Try the review page without using your own audio</summary>
@@ -60,12 +58,10 @@ Open `review.html` in the new folder and select `original.wav` and `edited.wav`.
 
 ## What do I need?
 
-This is a Codex skill. Transcription, editing, and export depend on the audio tools available to your project. The audio stays in its original language. The review interface is available in English and Simplified Chinese. The workflow is informed by two real Chinese-language episodes. For a new language or accent, start with a representative excerpt. [Validation record](VALIDATION.md)
+Use an agent that can read your project files and run the audio tools available there. Transcription, editing, and export depend on those tools. The audio stays in its original language. The review interface is available in English and Simplified Chinese. The workflow is informed by two real Chinese-language episodes. For a new language or accent, start with a representative excerpt. [Validation record](VALIDATION.md)
 
 <details>
-<summary>Manual setup and development</summary>
-
-Copy `skills/edit-podcast` into your Codex user skills directory, usually `~/.codex/skills/`. Compare and back up an existing copy first.
+<summary>Local dependencies and development tests</summary>
 
 The review demo uses only the Python standard library. Audio analysis uses FFmpeg and ffprobe. Waveform alignment also uses NumPy and SciPy.
 
